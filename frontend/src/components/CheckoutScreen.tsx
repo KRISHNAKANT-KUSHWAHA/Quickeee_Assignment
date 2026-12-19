@@ -75,6 +75,7 @@ export function CheckoutScreen({
 
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
   const [processing, setProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const selectedAddress =
     addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
@@ -139,6 +140,7 @@ export function CheckoutScreen({
   function handlePayClick() {
     if (!isMethodValid || processing) return;
     setProcessing(true);
+    setPaymentError(null);
 
     let label = 'Cash on Delivery';
     if (method === 'upi') {
@@ -150,6 +152,11 @@ export function CheckoutScreen({
     }
 
     window.setTimeout(() => {
+      if (method === 'upi' && upiId.trim().toLowerCase() === 'fail@upi') {
+        setProcessing(false);
+        setPaymentError('Your UPI app could not complete this payment. Check the ID or try another method.');
+        return;
+      }
       onPay(label);
     }, 1100);
   }
@@ -430,6 +437,7 @@ export function CheckoutScreen({
                 )}
               </div>
             )}
+            {paymentError && <p className="payment-error" role="alert">{paymentError}</p>}
           </div>
         </div>
 

@@ -18,9 +18,24 @@ export function CouponsScreen({
 }: CouponsScreenProps) {
   const [manualCode, setManualCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [expandedCode, setExpandedCode] = useState<string | null>(null);
 
   const available = COUPONS.filter((c) => subtotal >= c.minOrder);
   const unavailable = COUPONS.filter((c) => subtotal < c.minOrder);
+  const bestCoupon = available.reduce<Coupon | null>((best, coupon) =>
+    !best || calculateCouponDiscount(coupon, subtotal) > calculateCouponDiscount(best, subtotal) ? coupon : best,
+  null);
+
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => setCopiedCode((current) => current === code ? null : current), 1200);
+    } catch {
+      setError('Could not copy the code. You can enter it manually.');
+    }
+  }
 
   function handleManualSubmit(event: FormEvent) {
     event.preventDefault();
@@ -84,12 +99,16 @@ export function CouponsScreen({
                       Save {formatINR(savings)}
                     </span>
                   </div>
+                  {bestCoupon?.code === coupon.code && <span className="best-offer">Best offer</span>}
                   <h3>{coupon.title}</h3>
                   <p>{coupon.description}</p>
                   <div className="coupon-meta">
                     <span>Min order: {formatINR(coupon.minOrder)}</span>
                     <span>Expires: {coupon.expiry}</span>
                   </div>
+                  <button type="button" className="coupon-link" onClick={() => setExpandedCode(expandedCode === coupon.code ? null : coupon.code)}>{expandedCode === coupon.code ? 'Hide terms' : 'View terms'}</button>
+                  {expandedCode === coupon.code && <p className="coupon-terms">One coupon per order. Discount is applied to merchandise subtotal only.</p>}
+                  <button type="button" className="coupon-link" onClick={() => void copyCode(coupon.code)}>{copiedCode === coupon.code ? 'Copied ✓' : 'Copy code'}</button>
                   <button
                     type="button"
                     className={isApplied ? 'btn-added full-w' : 'btn-primary full-w'}

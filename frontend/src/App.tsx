@@ -14,7 +14,7 @@ export default function App() {
       <button className="wordmark" type="button" onClick={() => store.setScreen('listing')} aria-label="Kicks Theory home">KICKS<span>THEORY</span></button>
       <nav aria-label="Primary navigation">
         <button className={isShopping ? 'nav-link active' : 'nav-link'} type="button" onClick={() => store.setScreen('listing')}>Shop</button>
-        <button className={store.screen === 'bag' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => store.setScreen('bag')}>Bag <span className="bag-count">{store.totalItems}</span></button>
+        <button className={store.screen === 'bag' ? 'nav-link active' : 'nav-link'} type="button" onClick={() => store.setScreen('bag')}><span aria-hidden="true">👜</span><span className="sr-only">Bag, </span> <span className="bag-count">{store.totalItems}</span></button>
       </nav>
     </header>
 
